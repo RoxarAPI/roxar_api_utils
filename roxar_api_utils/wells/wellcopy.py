@@ -1,7 +1,9 @@
 import numpy as np
 
-import roxar
-import roxar.wells
+try:
+    import rmsapi as roxar
+except ImportError:  # older RMS versions only provide the roxar module
+    import roxar
 
 
 def copy_well(dst_well, src_well, copy_logs=True):
@@ -56,9 +58,9 @@ def copy_log_curves(dst_log_run, src_log_run):
                         + " Wellbore: "
                         + src_log_run.trajectory.wellbore.name
                         + " Reason: "
-                        + e
+                        + str(e)
                     )
-                    raise ValueError(errmes)
+                    raise ValueError(errmes) from e
         else:
             dst_log_curve = dst_log_run.log_curves.create(name)
         values = src_log_curve.get_values()
@@ -71,8 +73,9 @@ def copy_log_curves(dst_log_run, src_log_run):
                 + " Wellbore: "
                 + src_log_run.trajectory.wellbore.name
                 + " Reason: "
-                + e
+                + str(e)
             )
+            raise ValueError(errmes) from e
         if len(dst_log_curve.get_values()) != len(src_log_curve.get_values()):
             dst_log_curve.set_values(values)
 
@@ -98,9 +101,9 @@ def copy_log_runs(dst_traj, src_traj):
                 + " Wellbore: "
                 + src_log_run.trajectory.wellbore.name
                 + " Reason: "
-                + e
+                + str(e)
             )
-            raise ValueError(errmes)
+            raise ValueError(errmes) from e
         copy_log_curves(dst_log_run, src_log_run)
 
     return None
@@ -150,7 +153,7 @@ def copy_trajectories(
                         + " Wellbore: "
                         + src_wellbore.name
                     )
-                    raise KeyError(errmes)
+                    raise KeyError(errmes) from e
 
                 dst_traj = dst_wellbore.trajectories.create_sidetrack(
                     name, dst_parent_traj
